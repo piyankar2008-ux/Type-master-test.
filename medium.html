@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Typing Test</title>
+    <style>
+        .body {
+font-family: 'Arial', sans-serif;
+text-align: center;
+background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+color: #333;
+padding: 50px;
+margin: 0;
+}
+
+h2 {
+font-size: 28px;
+margin-bottom: 20px;
+color: #2c3e50;
+}
+
+#timer {
+font-size: 22px;
+font-weight: bold;
+color: #e74c3c;
+margin-bottom: 15px;
+}
+
+.sentence {
+font-size: 20px;
+background: #fff;
+padding: 15px;
+border-radius: 8px;
+box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+max-width: 80%;
+margin: auto;
+line-height: 1.6;
+}
+
+.current-word {
+text-decoration: underline;
+color: #3498db;
+font-weight: bold;
+}
+.typing-area {
+    width: 80%;
+    min-height: 100px;
+    font-size: 20px;
+    padding: 10px;
+    border: 2px solid #2c3e50;
+    border-radius: 8px;
+    background: #f4f4f4;
+    margin: 20px auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+    white-space: pre-wrap; /* Ensures spaces and line breaks appear correctly */
+    word-wrap: break-word;
+}
+
+.word {
+    display: inline-block;
+    margin-right: 5px; /* Ensures space between words */
+    padding: 5px 8px;
+    font-weight: bold;
+    border-radius: 5px;
+    transition: background 0.3s ease-in-out;
+}
+.word:hover {
+background: #dfe6e9;
+}
+
+.error {
+text-decoration: underline red;
+color: red;
+background: rgba(255, 0, 0, 0.1);
+border-radius: 5px;
+}
+
+@media screen and (max-width: 768px) {
+.sentence, .typing-area {
+font-size: 18px;
+max-width: 90%;
+}
+
+h2 {
+font-size: 24px;
+}
+
+}  </style>
+</head>
+<body>
+    <h2>Typing Test</h2>
+    <p id="timer"></p>
+    <p id="sentence" class="sentence"></p>
+    <div id="typing-area" class="typing-area"></div>
+    
+    <script>
+    const sentences = [
+    "The Sun makes up 99.8% of the mass in our solar system. It is so massive that you could fit over 1.3 million Earths inside it. Even though it looks solid, the Sun is actually a giant ball of plasma.",
+    "A single bolt of lightning can heat the air to 30,000°C (54,000°F). That is five times hotter than the surface of the Sun! It also travels at 220,000 miles per hour and can strike the same place more than once.",
+    "The Amazon Rainforest is so large that it produces 20% of Earth's oxygen. It spans over 2.1 million square miles across nine countries. If it were a country, it would be the 9th largest in the world by land area!",
+    "The Great Wall of China stretches over 13,000 miles. It was built over 2,000 years by multiple dynasties. If laid out straight, it would be long enough to circle the Moon almost twice!",
+    "There are more stars in the universe than grains of sand on Earth. Scientists estimate that there are about 100 billion galaxies, each with millions to trillions of stars. The observable universe is 93 billion light-years across!",
+    "If you could fold a piece of paper 42 times, it would reach the Moon. At just 51 folds, it would be as tall as the Sun! The reason is that paper thickness doubles with every fold, leading to exponential growth.",
+    "Mount Everest grows taller every year due to tectonic activity. It rises by about 4 millimeters per year. If this continues, in 100,000 years, Everest will be 1,300 feet taller than it is today!",
+    "Water can boil and freeze at the same time in a vacuum. This is called the triple point, where temperature and pressure are just right for all three states (solid, liquid, gas) to exist together.",
+    "Antarctica is the driest, windiest, and coldest place on Earth. Some parts haven’t seen rain in over 2 million years! It also holds 60% of the world’s fresh water in its ice sheets, which are over a mile thick.",
+    "Sharks are older than trees. They have existed for over 400 million years, while the first trees appeared about 350 million years ago. This means sharks survived five mass extinctions, including the one that wiped out the dinosaurs!"
+];
+        let words = [];
+        let currentIndex = 0;
+        let errors = 0;
+        let correctWords = 0;
+        let typedWords = [];
+        let startTime = null;
+        let timeLeft;
+        let timerInterval;
+        let inputWord = "";
+        let firstKeyPressed = false;
+        let lastSentenceIndex = -1;  // Store last used sentence index
+
+        function startTest() {
+            loadNewSentence();
+            timeLeft = parseInt(localStorage.getItem("selectedTime")) || 60;
+            document.getElementById("timer").innerText = `Time Left: ${timeLeft}s`;
+            document.getElementById("typing-area").innerHTML = `<span id="input-word"></span>`;
+        }
+
+        function loadNewSentence() {
+            let newIndex;
+            do {
+                newIndex = Math.floor(Math.random() * sentences.length);
+            } while (newIndex === lastSentenceIndex);  // Ensure different sentence
+
+            lastSentenceIndex = newIndex;
+            words = sentences[newIndex].split(" ");
+            currentIndex = 0;
+            document.getElementById("sentence").innerHTML = words.map((word, index) =>
+                `<span id="word-${index}" class="word ${index === 0 ? 'current-word' : ''}">${word}</span>`
+            ).join(" ");
+        }
+
+        function startTimer() {
+            if (!firstKeyPressed) {
+                firstKeyPressed = true;
+                startTime = new Date();
+                timerInterval = setInterval(() => {
+                    timeLeft--;
+                    document.getElementById("timer").innerText = `Time Left: ${timeLeft}s`;
+                    if (timeLeft <= 0) {
+                        clearInterval(timerInterval);
+                        endTest();
+                    }
+                }, 1000);
+            }
+        }
+
+        document.addEventListener("keydown", function(event) {
+            let typingArea = document.getElementById("typing-area");
+            let inputSpan = document.getElementById("input-word");
+
+            if (event.key.length === 1 && !firstKeyPressed) {
+                startTimer();
+            }
+
+            if (event.key === " ") {
+                if (inputWord.trim() !== "") {
+                    let typedSpan = document.createElement("span");
+                    typedSpan.innerText = inputWord + " ";
+
+                    if (inputWord !== words[currentIndex]) {
+                        errors++;
+                        typedSpan.classList.add("error");
+                    } else {
+                        correctWords++;
+                    }
+
+                    typingArea.insertBefore(typedSpan, inputSpan);
+                    typedWords.push(inputWord);
+                }
+
+                inputWord = "";
+                inputSpan.innerText = "";
+
+                if (currentIndex < words.length - 1) {
+                    document.getElementById(`word-${currentIndex}`).classList.remove("current-word");
+                    currentIndex++;
+                    document.getElementById(`word-${currentIndex}`).classList.add("current-word");
+                } else {
+                    if (timeLeft > 0) {
+                        typingArea.innerHTML = `<span id="input-word"></span>`;
+                        loadNewSentence();
+                    } else {
+                        endTest();
+                    }
+                }
+
+                event.preventDefault();
+            } else if (event.key === "Backspace") {
+                inputWord = inputWord.slice(0, -1);
+            } else if (event.key.length === 1) {
+                inputWord += event.key;
+            }
+
+            inputSpan.innerText = inputWord;
+        });
+
+        function endTest() {
+            clearInterval(timerInterval);
+            let timeTaken = (new Date() - startTime) / 60000;
+            let wpm = typedWords.length / timeTaken;
+            let accuracy = ((correctWords) / typedWords.length) * 100;
+            let netSpeed = (wpm * accuracy) / 100;
+
+            localStorage.setItem("wpm", wpm.toFixed(2));
+            localStorage.setItem("accuracy", accuracy.toFixed(2));
+            localStorage.setItem("errors", errors);
+            localStorage.setItem("netSpeed", netSpeed.toFixed(2));
+
+            window.location.href = "result.html";
+        }
+
+        window.onload = startTest;
+    </script>
+</body>
+</html>

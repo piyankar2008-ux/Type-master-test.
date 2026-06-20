@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Typing Test - Select Time</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+            color: #333;
+            padding: 50px;
+        }
+
+        h1 {
+            font-size: 28px;
+            margin-bottom: 20px;
+        }
+
+        .container {
+            max-width: 400px;
+            margin: auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .time-options button {
+            display: block;
+            width: 100%;
+            margin: 10px 0;
+            padding: 10px;
+            font-size: 18px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .time-options button:hover {
+            transform: scale(1.05);
+        }
+
+        .selected-time {
+            font-size: 20px;
+            font-weight: bold;
+            margin-top: 15px;
+            color: #d63031;
+        }
+
+        .difficulty-slider {
+            margin-top: 20px;
+        }
+
+        .slider-container {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+        }
+
+        .slider {
+            width: 100%;
+            appearance: none;
+            height: 10px;
+            background: #ddd;
+            border-radius: 5px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .slider:hover {
+            background: #bbb;
+        }
+
+        .difficulty-label {
+            font-weight: bold;
+            margin-top: 10px;
+            font-size: 18px;
+        }
+
+        .start-btn {
+            margin-top: 20px;
+            padding: 12px 20px;
+            font-size: 18px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .start-btn:hover {
+            background: #218838;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Select Time for Typing Test</h1>
+
+    <div class="container">
+        <div class="time-options">
+            <button onclick="selectTime(30)" style="background: #ff7675;">30 Seconds</button>
+            <button onclick="selectTime(60)" style="background: #74b9ff;">1 Minute</button>
+            <button onclick="selectTime(120)" style="background: #55efc4;">2 Minutes</button>
+            <button onclick="selectTime(300)" style="background: #fdcb6e;">5 Minutes</button>
+            <button onclick="selectTime(600)" style="background: #a29bfe;">10 Minutes</button>
+        </div>
+
+        <div class="selected-time" id="selectedTimeDisplay">Selected Time: 1 Minute</div>
+
+        <div class="difficulty-slider">
+            <h2>Choose Difficulty</h2>
+            <input type="range" min="0" max="2" value="1" class="slider" id="difficultyRange">
+            <div class="slider-container">
+                <span>Easy</span>
+                <span>Medium</span>
+                <span>Hard</span>
+            </div>
+            <div class="difficulty-label" id="difficultyLabel">Medium</div>
+        </div>
+
+        <button class="start-btn" onclick="startTest()">Start Test</button>
+    </div>
+
+    <script>
+  let selectedTime = localStorage.getItem("selectedTime") ? parseInt(localStorage.getItem("selectedTime")) : 60;
+  let difficultyLevel = localStorage.getItem("difficultyLevel") || "medium"; // Default to medium
+  
+  function selectTime(time) {
+    selectedTime = time;
+    localStorage.setItem("selectedTime", time);
+    document.getElementById("selectedTimeDisplay").innerText = "Selected Time: " +
+      (time < 60 ? time + " Seconds" : (time / 60) + " Minute(s)");
+  }
+  
+  document.getElementById("difficultyRange").addEventListener("input", function() {
+    const levels = ["easy", "medium", "hard"];
+    difficultyLevel = levels[this.value];
+    localStorage.setItem("difficultyLevel", difficultyLevel);
+    document.getElementById("difficultyLabel").textContent = difficultyLevel.charAt(0).toUpperCase() + difficultyLevel.slice(1);
+  });
+  
+  function startTest() {
+    if (!selectedTime) {
+      alert("Please select a time before starting.");
+      return;
+    }
+    if (!difficultyLevel) {
+      alert("Please select a difficulty before starting.");
+      return;
+    }
+    
+    let difficultyPage = difficultyLevel + ".html"; // Redirect based on difficulty
+    window.location.href = difficultyPage + "?time=" + selectedTime;
+  }
+  
+  // Load previously selected values when the page loads
+  window.onload = function() {
+    if (localStorage.getItem("selectedTime")) {
+      document.getElementById("selectedTimeDisplay").innerText = "Selected Time: " +
+        (selectedTime < 60 ? selectedTime + " Seconds" : (selectedTime / 60) + " Minute(s)");
+    }
+    
+    if (localStorage.getItem("difficultyLevel")) {
+      let levels = ["Easy", "Medium", "Hard"];
+      document.getElementById("difficultyLabel").textContent = levels[["easy", "medium", "hard"].indexOf(difficultyLevel)];
+      document.getElementById("difficultyRange").value = ["easy", "medium", "hard"].indexOf(difficultyLevel);
+    }
+  };
+</script>
+
+</body>
+</html>
